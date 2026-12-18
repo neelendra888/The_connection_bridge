@@ -1,0 +1,361 @@
+﻿@{
+    ViewData["Title"] = "Track Student";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var locations = ViewBag.Locations as List<The_connection_bridge.Models.Location> ?? new();
+    var student = ViewBag.Student as The_connection_bridge.Models.User;
+    var lastLoc = ViewBag.LastLocation as The_connection_bridge.Models.Location;
+    var mapsKey = ViewBag.MapsKey as string ?? "";
+}
+
+<style>
+    .main {
+        padding: 28px 32px;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .student-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+    }
+
+    .s-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(46,123,246,0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--blue);
+        flex-shrink: 0;
+    }
+
+    .s-name {
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .s-email {
+        font-size: 12px;
+        color: var(--gray);
+        margin-top: 3px;
+    }
+
+    .last-loc-box {
+        background: rgba(46,123,246,0.08);
+        border: 1px solid rgba(46,123,246,0.2);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .ll-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--blue);
+        margin-bottom: 4px;
+    }
+
+    .ll-val {
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .ll-time {
+        font-size: 11px;
+        color: rgba(255,255,255,0.25);
+        margin-top: 3px;
+    }
+
+    .grid2 {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 16px;
+    }
+
+    .card {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .card-head {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    #map {
+        height: 420px;
+        width: 100%;
+    }
+
+    .loc-list {
+        max-height: 420px;
+        overflow-y: auto;
+    }
+
+    .loc-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .loc-item:last-child {
+            border-bottom: none;
+        }
+
+        .loc-item:hover, .loc-item.active {
+            background: rgba(46,123,246,0.08);
+            border-left: 3px solid var(--blue);
+        }
+
+    .loc-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(46,123,246,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--blue);
+        flex-shrink: 0;
+    }
+
+    .loc-addr {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--white);
+    }
+
+    .loc-coords {
+        font-size: 11px;
+        color: var(--gray);
+        margin-top: 2px;
+    }
+
+    .loc-time {
+        font-size: 10px;
+        color: rgba(255,255,255,0.2);
+        margin-top: 2px;
+    }
+
+    .latest-badge {
+        display: inline-flex;
+        background: rgba(46,123,246,0.15);
+        color: var(--blue);
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 99px;
+        margin-left: 6px;
+    }
+
+    .empty {
+        font-size: 13px;
+        color: var(--gray);
+        text-align: center;
+        padding: 40px;
+    }
+    @@media(max - width:768px) {
+        .grid2
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        padding: 20px;
+    }
+
+    #map {
+        height: 280px;
+    }
+
+    .student-header {
+        flex-wrap: wrap;
+    }
+
+    .last-loc-box {
+        margin-left: 0;
+    }
+
+    }
+</style>
+
+<div class="main">
+    @if (student != null)
+    {
+        <div class="student-header">
+            <div class="s-avatar">@student.FullName.Substring(0, 2).ToUpper()</div>
+            <div>
+                <div class="s-name">@student.FullName</div>
+                <div class="s-email">@student.Email</div>
+            </div>
+            @if (lastLoc != null)
+            {
+                <div class="last-loc-box">
+                    <div class="ll-label">Last location</div>
+                    <div class="ll-val">@(lastLoc.Address ?? "Unknown")</div>
+                    <div class="ll-time">@lastLoc.RecordedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (!locations.Any())
+    {
+        <div class="card"><div class="empty">Student has not shared any location yet.</div></div>
+    }
+    else
+    {
+        <div class="grid2">
+            <div class="card">
+                <div class="card-head">
+                    <span>&#128205; Live map — @locations.Count locations</span>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">&#128203; Location history</div>
+                <div class="loc-list">
+                    @for (int i = 0; i < locations.Count; i++)
+                    {
+                        var loc = locations[i];
+                        <div class="loc-item @(i == 0 ? "active" : "")" id="item_@i"
+                             onclick="focusMarker(@i)">
+                            <div class="loc-num">@(i + 1)</div>
+                            <div style="flex:1;">
+                                <div class="loc-addr">
+                                    @(loc.Address ?? "Unknown")
+                                    @if (i == 0)
+                                    {
+                                        <span class="latest-badge">Latest</span>
+                                    }
+                                </div>
+                                <div class="loc-coords">@loc.Latitude.ToString("F5")°N, @loc.Longitude.ToString("F5")°E</div>
+                                <div class="loc-time">@loc.RecordedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (locations.Any())
+{
+    <script>
+        const locData = [
+          @for (int i = 0; i < locations.Count; i++)
+          {
+                  var loc = locations[i];
+                  <text>{lat:@loc.Latitude.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),lng:@loc.Longitude.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),addr:"@Html.Raw((loc.Address ?? "Unknown").Replace("\"", "\\\""))",time:"@loc.RecordedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")",latest:@(i == 0 ? "true" : "false")}@(i < locations.Count - 1 ? "," : "")</text>
+          }
+        ];
+
+        let map, markers = [], infoWindow;
+
+        function initMap() {
+          map = new google.maps.Map(document.getElementById('map'), {
+            center: {lat: locData[0].lat, lng: locData[0].lng},
+            zoom: 14,
+            mapTypeId: 'roadmap',
+            styles: [
+              {elementType:'geometry',stylers:[{color:'#1a2332'}]},
+              {elementType:'labels.text.fill',stylers:[{color:'#8a95a3'}]},
+              {elementType:'labels.text.stroke',stylers:[{color:'#0d1b2a'}]},
+              {featureType:'road',elementType:'geometry',stylers:[{color:'#2c3e50'}]},
+              {featureType:'water',elementType:'geometry',stylers:[{color:'#0d1b2a'}]},
+              {featureType:'poi',stylers:[{visibility:'off'}]}
+            ]
+          });
+
+          infoWindow = new google.maps.InfoWindow();
+
+          // Path line
+          if (locData.length > 1) {
+            new google.maps.Polyline({
+              path: locData.map(l => ({lat:l.lat, lng:l.lng})),
+              geodesic: true,
+              strokeColor: '#2E7BF6',
+              strokeOpacity: 0.6,
+              strokeWeight: 2,
+              map: map
+            });
+          }
+
+          // Markers
+          locData.forEach((loc, i) => {
+            const marker = new google.maps.Marker({
+              position: {lat: loc.lat, lng: loc.lng},
+              map: map,
+              title: loc.addr,
+              icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: loc.latest ? 10 : 7,
+                fillColor: loc.latest ? '#2E7BF6' : '#8A95A3',
+                fillOpacity: 1,
+                strokeColor: '#ffffff',
+                strokeWeight: 2
+              },
+              zIndex: loc.latest ? 10 : i
+            });
+
+            marker.addListener('click', () => {
+              infoWindow.setContent(`
+                <div style="font-family:sans-serif;padding:4px;min-width:180px;">
+                  <div style="font-weight:600;font-size:14px;margin-bottom:4px;">${loc.addr}</div>
+                  <div style="font-size:12px;color:#666;">${loc.time}</div>
+                  ${loc.latest ? '<div style="font-size:11px;color:#2E7BF6;margin-top:4px;">● Latest location</div>' : ''}
+                </div>`);
+              infoWindow.open(map, marker);
+              highlightItem(i);
+            });
+
+            markers.push(marker);
+          });
+
+          // Open latest popup
+          google.maps.event.trigger(markers[0], 'click');
+        }
+
+        function focusMarker(i) {
+          map.setCenter(markers[i].getPosition());
+          map.setZoom(16);
+          google.maps.event.trigger(markers[i], 'click');
+          highlightItem(i);
+        }
+
+        function highlightItem(i) {
+          document.querySelectorAll('.loc-item').forEach(el => el.classList.remove('active'));
+          document.getElementById('item_' + i)?.classList.add('active');
+        }
+    </script>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=@mapsKey&callback=initMap" async defer></script>
+}

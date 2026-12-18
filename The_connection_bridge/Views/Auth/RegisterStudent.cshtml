@@ -1,0 +1,526 @@
+﻿@model The_connection_bridge.ViewModels.RegisterStudentViewModel
+@{
+    ViewData["Title"] = "Student Signup";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Student Signup — The Connection Bridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --navy: #0D1B2A;
+            --navy2: #111827;
+            --navy3: #162032;
+            --blue: #2E7BF6;
+            --teal: #0FBCB0;
+            --teal2: #0A9E94;
+            --white: #fff;
+            --gray: #8A95A3;
+            --border: rgba(255,255,255,0.08);
+            --red: #FF4D6D;
+        }
+
+        body {
+            font-family: 'Outfit',sans-serif;
+            background: var(--navy);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+            body::before {
+                content: '';
+                position: fixed;
+                width: 500px;
+                height: 500px;
+                border-radius: 50%;
+                background: radial-gradient(circle,rgba(15,188,176,0.13) 0%,transparent 70%);
+                top: -100px;
+                right: -100px;
+                animation: orb1 8s ease-in-out infinite;
+            }
+
+            body::after {
+                content: '';
+                position: fixed;
+                width: 400px;
+                height: 400px;
+                border-radius: 50%;
+                background: radial-gradient(circle,rgba(46,123,246,0.08) 0%,transparent 70%);
+                bottom: -80px;
+                left: -60px;
+                animation: orb2 10s ease-in-out infinite;
+            }
+        @@keyframes orb1 {
+            0%,100%
+
+        {
+            transform: translate(0,0)
+        }
+
+        50% {
+            transform: translate(-40px,30px)
+        }
+
+        }
+        @@keyframes orb2 {
+            0%,100%
+
+        {
+            transform: translate(0,0)
+        }
+
+        50% {
+            transform: translate(30px,-40px)
+        }
+
+        }
+        @@keyframes fadeUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(24px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        }
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            max-width: 860px;
+            min-height: 560px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .left {
+            width: 40%;
+            background: linear-gradient(145deg,var(--navy3) 0%,var(--navy) 100%);
+            padding: 44px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .left::before {
+                content: '';
+                position: absolute;
+                width: 220px;
+                height: 220px;
+                border-radius: 50%;
+                border: 1px solid rgba(15,188,176,0.15);
+                top: -60px;
+                right: -60px;
+            }
+
+            .left::after {
+                content: '';
+                position: absolute;
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                border: 1px solid rgba(46,123,246,0.08);
+                bottom: 40px;
+                left: -40px;
+            }
+
+        .brand-eyebrow {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--teal);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display',serif;
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--white);
+            line-height: 1.25;
+            position: relative;
+            z-index: 1;
+        }
+
+            .brand-name span {
+                color: var(--teal);
+            }
+
+        .role-card {
+            background: rgba(15,188,176,0.08);
+            border: 1px solid rgba(15,188,176,0.2);
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .role-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(15,188,176,0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .role-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .role-desc {
+            font-size: 12px;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .role-perks {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .perk {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .perk-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--teal);
+            flex-shrink: 0;
+        }
+
+        .right {
+            flex: 1;
+            background: var(--navy2);
+            padding: 40px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--gray);
+            text-decoration: none;
+            margin-bottom: 22px;
+            transition: color 0.2s;
+        }
+
+            .back-link:hover {
+                color: var(--teal);
+            }
+
+        .form-title {
+            font-family: 'Playfair Display',serif;
+            font-size: 24px;
+            color: var(--white);
+            margin-bottom: 5px;
+        }
+
+        .form-sub {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 24px;
+        }
+
+        .alert-error {
+            background: rgba(255,77,109,0.10);
+            border: 1px solid rgba(255,77,109,0.25);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #FF8099;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--gray);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        input[type=text], input[type=email], input[type=password] {
+            width: 100%;
+            padding: 11px 14px 11px 42px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 11px;
+            font-family: 'Outfit',sans-serif;
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            transition: border-color 0.2s,background 0.2s;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.22);
+        }
+
+        input:focus {
+            border-color: var(--teal);
+            background: rgba(15,188,176,0.06);
+        }
+
+        /* Invite code input special styling */
+        .invite-input {
+            width: 100%;
+            padding: 11px 14px 11px 42px;
+            background: rgba(15,188,176,0.08);
+            border: 1px solid rgba(15,188,176,0.3);
+            border-radius: 11px;
+            font-family: 'Outfit',sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--teal);
+            outline: none;
+            transition: border-color 0.2s;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+            .invite-input::placeholder {
+                color: rgba(15,188,176,0.35);
+                text-transform: none;
+                letter-spacing: normal;
+                font-size: 13px;
+                font-weight: 400;
+            }
+
+            .invite-input:focus {
+                border-color: var(--teal);
+                background: rgba(15,188,176,0.12);
+            }
+
+        .invite-hint {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+            .invite-hint span {
+                color: var(--teal);
+            }
+
+        .iicon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .field-error {
+            font-size: 12px;
+            color: var(--red);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--teal);
+            color: var(--navy);
+            border: none;
+            border-radius: 11px;
+            font-family: 'Outfit',sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s,transform 0.1s;
+            box-shadow: 0 4px 20px rgba(15,188,176,0.22);
+        }
+
+            .btn-submit:hover {
+                background: var(--teal2);
+            }
+
+            .btn-submit:active {
+                transform: scale(0.99);
+            }
+
+        .login-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+            .login-link a {
+                color: var(--teal);
+                text-decoration: none;
+                font-weight: 500;
+            }
+        @@media(max - width:640px) {
+            .left
+
+        {
+            display: none;
+        }
+
+        .right {
+            padding: 32px 24px;
+        }
+
+        .wrapper {
+            border-radius: 20px;
+            min-height: unset;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="left">
+            <div>
+                <div class="brand-eyebrow">Family Safety Platform</div>
+                <div class="brand-name">The Connection<br><span>Bridge</span></div>
+            </div>
+            <div class="role-card">
+                <div class="role-icon">&#127891;</div>
+                <div class="role-title">Student Account</div>
+                <div class="role-desc">You need your Parent's invite code to register. Ask your parent to share it with you.</div>
+                <div class="role-perks">
+                    <div class="perk"><div class="perk-dot"></div>Share live location</div>
+                    <div class="perk"><div class="perk-dot"></div>Log daily activities</div>
+                    <div class="perk"><div class="perk-dot"></div>Stay connected with family</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right">
+            <a asp-action="Login" asp-controller="Auth" class="back-link">&#8592; Back to login</a>
+            <div class="form-title">Create Student account</div>
+            <div class="form-sub">Enter your parent's invite code to get started</div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert-error">@Html.ValidationSummary(false)</div>
+            }
+
+            <form asp-action="RegisterStudent" asp-controller="Auth" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label asp-for="FullName">Full name</label>
+                    <div class="input-wrap">
+                        <span class="iicon">&#128100;</span>
+                        <input asp-for="FullName" type="text" placeholder="Priya Singh" autocomplete="name" />
+                    </div>
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email address</label>
+                    <div class="input-wrap">
+                        <span class="iicon">&#9993;</span>
+                        <input asp-for="Email" type="email" placeholder="you@example.com" autocomplete="email" />
+                    </div>
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <div class="input-wrap">
+                        <span class="iicon">&#128274;</span>
+                        <input asp-for="Password" type="password" placeholder="Min. 6 characters" autocomplete="new-password" />
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm password</label>
+                    <div class="input-wrap">
+                        <span class="iicon">&#128274;</span>
+                        <input asp-for="ConfirmPassword" type="password" placeholder="Repeat your password" autocomplete="new-password" />
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+
+                <!-- Invite Code — special field -->
+                <div class="form-group">
+                    <label asp-for="InviteCode">Parent invite code</label>
+                    <div class="input-wrap">
+                        <span class="iicon">&#128273;</span>
+                        <input asp-for="InviteCode" class="invite-input" type="text" placeholder="e.g. AB12CD" maxlength="6" autocomplete="off" />
+                    </div>
+                    <div class="invite-hint">Ask your parent for their <span>6-character invite code</span></div>
+                    <span asp-validation-for="InviteCode" class="field-error"></span>
+                </div>
+
+                <button type="submit" class="btn-submit">Create Student account &#8594;</button>
+            </form>
+
+            <div class="login-link">Already have an account? <a asp-action="Login" asp-controller="Auth">Sign in</a></div>
+        </div>
+    </div>
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
+</body>
+</html>

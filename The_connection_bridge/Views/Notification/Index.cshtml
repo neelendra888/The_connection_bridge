@@ -1,0 +1,327 @@
+﻿@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var notifications = ViewBag.Notifications as List<The_connection_bridge.Models.Notification> ?? new();
+}
+
+<style>
+    .main {
+        padding: 28px 32px;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .page-title {
+        font-size: 22px;
+        font-weight: 500;
+    }
+
+    .page-sub {
+        font-size: 13px;
+        color: var(--gray);
+        margin-top: 3px;
+    }
+
+    .btn-markall {
+        padding: 8px 16px;
+        background: rgba(46,123,246,0.12);
+        border: 1px solid rgba(46,123,246,0.25);
+        border-radius: 9px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 13px;
+        color: var(--blue);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-markall:hover {
+            background: rgba(46,123,246,0.22);
+        }
+
+    .success-bar {
+        background: rgba(15,188,176,0.10);
+        border: 1px solid rgba(15,188,176,0.25);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: var(--teal);
+        margin-bottom: 18px;
+    }
+
+    .empty {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 48px;
+        text-align: center;
+        color: var(--gray);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .notif-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* Normal notification */
+    .notif-item {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        transition: border-color 0.2s;
+    }
+
+        .notif-item.unread {
+            border-color: rgba(46,123,246,0.3);
+            background: rgba(46,123,246,0.04);
+        }
+
+        /* Emergency notification — special */
+        .notif-item.emergency {
+            border-color: rgba(255,77,109,0.5);
+            background: rgba(255,77,109,0.06);
+        }
+
+            .notif-item.emergency.unread {
+                border-color: var(--red);
+                background: rgba(255,77,109,0.10);
+                animation: emergencyPulse 2s ease-in-out 3;
+            }
+    @@keyframes emergencyPulse {
+        0%,100%
+
+    {
+        box-shadow: 0 0 0 0 rgba(255,77,109,0.3)
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(255,77,109,0)
+    }
+
+    }
+
+    /* Battery notification */
+    .notif-item.battery {
+        border-color: rgba(255,165,0,0.3);
+        background: rgba(255,165,0,0.04);
+    }
+
+    .notif-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .ni-emergency {
+        background: rgba(255,77,109,0.2);
+    }
+
+    .ni-location {
+        background: rgba(15,188,176,0.15);
+    }
+
+    .ni-battery {
+        background: rgba(255,165,0,0.15);
+    }
+
+    .ni-system {
+        background: rgba(46,123,246,0.15);
+    }
+
+    .notif-body {
+        flex: 1;
+    }
+
+    .notif-msg {
+        font-size: 13px;
+        color: var(--white);
+        line-height: 1.5;
+    }
+
+        .notif-msg.emergency-msg {
+            color: #FF8099;
+            font-weight: 500;
+        }
+
+    .notif-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 5px;
+        flex-wrap: wrap;
+    }
+
+    .notif-time {
+        font-size: 11px;
+        color: rgba(255,255,255,0.25);
+    }
+
+    .notif-type {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 99px;
+    }
+
+    .nt-emergency {
+        background: rgba(255,77,109,0.15);
+        color: var(--red);
+        border: 1px solid rgba(255,77,109,0.3);
+    }
+
+    .nt-location {
+        background: rgba(15,188,176,0.12);
+        color: var(--teal);
+        border: 1px solid rgba(15,188,176,0.2);
+    }
+
+    .nt-battery {
+        background: rgba(255,165,0,0.12);
+        color: #FFA500;
+        border: 1px solid rgba(255,165,0,0.25);
+    }
+
+    .nt-system {
+        background: rgba(46,123,246,0.12);
+        color: var(--blue);
+        border: 1px solid rgba(46,123,246,0.2);
+    }
+
+    .unread-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 6px;
+    }
+
+        .unread-dot.normal {
+            background: var(--blue);
+        }
+
+        .unread-dot.emergency {
+            background: var(--red);
+        }
+
+        .unread-dot.hidden {
+            background: transparent;
+        }
+
+    .read-tag {
+        font-size: 10px;
+        color: rgba(255,255,255,0.2);
+    }
+
+    /* Emergency header */
+    .emergency-header {
+        background: rgba(255,77,109,0.10);
+        border: 1px solid rgba(255,77,109,0.3);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #FF8099;
+    }
+</style>
+
+<div class="main">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="success-bar">&#10003; @TempData["Success"]</div>
+    }
+
+    @{
+        var emergencyCount = notifications.Count(n => n.NotificationType == "Emergency" && !n.IsRead);
+    }
+
+    @if (emergencyCount > 0)
+    {
+        <div class="emergency-header">
+            <span style="font-size:20px;">&#128682;</span>
+            <strong>@emergencyCount emergency alert@(emergencyCount > 1 ? "s" : "") unread!</strong>
+            — Turant check karo!
+        </div>
+    }
+
+    <div class="page-head">
+        <div>
+            <div class="page-title">&#128276; Notifications</div>
+            <div class="page-sub">
+                @if (ViewBag.UnreadCount > 0)
+                {
+                    <span style="color:var(--blue);">@ViewBag.UnreadCount new</span>
+                }
+                else
+                {
+
+                    <span>All caught up!</span>
+                }
+                &nbsp;— @notifications.Count total
+            </div>
+        </div>
+        @if (notifications.Any(n => !n.IsRead))
+        {
+            <form asp-action="MarkAllRead" asp-controller="Notification" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-markall">&#10003; Mark all as read</button>
+            </form>
+        }
+    </div>
+
+    @if (!notifications.Any())
+    {
+        <div class="empty">&#128276; No notifications yet.<br /><span style="font-size:12px;color:rgba(255,255,255,0.2);">You'll be notified when students share their location.</span></div>
+    }
+    else
+    {
+        <div class="notif-list">
+            @foreach (var n in notifications)
+            {
+                var isEmergency = n.NotificationType == "Emergency";
+                var isBattery = n.NotificationType == "BatteryAlert";
+                var itemClass = isEmergency ? "emergency" : (isBattery ? "battery" : "");
+                var iconClass = isEmergency ? "ni-emergency" : (isBattery ? "ni-battery" : n.NotificationType == "LocationAlert" ? "ni-location" : "ni-system");
+                var iconEmoji = isEmergency ? "&#128682;" : (isBattery ? "&#9889;" : n.NotificationType == "LocationAlert" ? "&#128205;" : "&#128276;");
+                var typeClass = isEmergency ? "nt-emergency" : (isBattery ? "nt-battery" : n.NotificationType == "LocationAlert" ? "nt-location" : "nt-system");
+                var dotClass = !n.IsRead ? (isEmergency ? "emergency" : "normal") : "hidden";
+
+                <div class="notif-item @itemClass @(!n.IsRead ? "unread" : "")">
+                    <div class="unread-dot @dotClass"></div>
+                    <div class="notif-icon @iconClass">@Html.Raw(iconEmoji)</div>
+                    <div class="notif-body">
+                        <div class="notif-msg @(isEmergency ? "emergency-msg" : "")">@n.Message</div>
+                        <div class="notif-meta">
+                            <span class="notif-time">@n.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+                            <span class="notif-type @typeClass">@n.NotificationType</span>
+                            @if (n.IsRead)
+                            {
+                                <span class="read-tag">&#10003; Read</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

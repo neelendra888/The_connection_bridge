@@ -1,0 +1,766 @@
+﻿@{
+    ViewData["Title"] = "Student Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var activities = ViewBag.Activities as List<The_connection_bridge.Models.Activity> ?? new();
+    var notifications = ViewBag.Notifications as List<The_connection_bridge.Models.Notification> ?? new();
+    var lastLocation = ViewBag.LastLocation as The_connection_bridge.Models.Location;
+    var mapsKey = ViewBag.MapsKey as string ?? "";
+}
+
+<style>
+    .main {
+        padding: 28px 32px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .page-sub {
+        font-size: 14px;
+        color: var(--gray);
+        margin-bottom: 16px;
+    }
+
+    .success-bar {
+        background: rgba(15,188,176,0.10);
+        border: 1px solid rgba(15,188,176,0.25);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: var(--teal);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #batteryWarning {
+        display: none;
+        background: rgba(255,77,109,0.10);
+        border: 1px solid rgba(255,77,109,0.25);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #FF8099;
+        margin-bottom: 16px;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #emergencySuccess {
+        display: none;
+        background: rgba(255,77,109,0.15);
+        border: 2px solid rgba(255,77,109,0.5);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 13px;
+        color: #FF4D6D;
+        margin-bottom: 16px;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .stat {
+        background: var(--navy3);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--gray);
+        margin-bottom: 8px;
+    }
+
+    .stat-val {
+        font-size: 28px;
+        font-weight: 500;
+    }
+
+        .stat-val.teal {
+            color: var(--teal);
+        }
+
+        .stat-val.blue {
+            color: var(--blue);
+        }
+
+    .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .card {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+    .card-head {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+        margin-bottom: 14px;
+    }
+
+    /* Google Places Autocomplete input */
+    .pac-container {
+        background: var(--navy3) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 10px !important;
+        font-family: 'Outfit',sans-serif !important;
+        margin-top: 4px !important;
+    }
+
+    .pac-item {
+        padding: 10px 14px !important;
+        font-size: 13px !important;
+        color: var(--gray) !important;
+        border-top: 1px solid var(--border) !important;
+        cursor: pointer !important;
+    }
+
+        .pac-item:hover {
+            background: rgba(15,188,176,0.08) !important;
+            color: var(--white) !important;
+        }
+
+    .pac-item-query {
+        color: var(--white) !important;
+        font-size: 13px !important;
+    }
+
+    .pac-matched {
+        color: var(--teal) !important;
+    }
+
+    .search-wrap {
+        position: relative;
+        margin-bottom: 10px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 11px 42px 11px 14px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 14px;
+        color: var(--white);
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+        .search-input::placeholder {
+            color: rgba(255,255,255,0.22);
+        }
+
+        .search-input:focus {
+            border-color: var(--teal);
+            background: rgba(15,188,176,0.05);
+        }
+
+    .search-icon {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--teal);
+        font-size: 15px;
+        pointer-events: none;
+    }
+
+    #previewMap {
+        height: 180px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        display: none;
+    }
+
+    .selected-loc {
+        background: rgba(15,188,176,0.08);
+        border: 1px solid rgba(15,188,176,0.25);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        display: none;
+    }
+
+    .sel-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--teal);
+    }
+
+    .sel-coords {
+        font-size: 11px;
+        color: var(--gray);
+        margin-top: 3px;
+    }
+
+    .btn-share {
+        width: 100%;
+        padding: 11px;
+        background: rgba(15,188,176,0.15);
+        border: 1px solid rgba(15,188,176,0.3);
+        border-radius: 10px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--teal);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-share:hover {
+            background: rgba(15,188,176,0.25);
+        }
+
+        .btn-share:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+    .lshared {
+        background: rgba(15,188,176,0.07);
+        border: 1px solid rgba(15,188,176,0.18);
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 10px;
+    }
+
+    .ls-label {
+        font-size: 10px;
+        color: var(--teal);
+        font-weight: 500;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .ls-val {
+        font-size: 12px;
+        color: var(--gray);
+    }
+
+    .ls-time {
+        font-size: 11px;
+        color: rgba(255,255,255,0.2);
+        margin-top: 3px;
+    }
+
+    .arow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .arow:last-child {
+            border-bottom: none;
+        }
+
+    .adot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--teal);
+        flex-shrink: 0;
+    }
+
+        .adot.b {
+            background: var(--blue);
+        }
+
+        .adot.e {
+            background: var(--red);
+        }
+
+    .atxt {
+        font-size: 12px;
+        color: var(--gray);
+        flex: 1;
+    }
+
+    .atime {
+        font-size: 11px;
+        color: rgba(255,255,255,0.2);
+    }
+
+    .empty {
+        font-size: 13px;
+        color: var(--gray);
+        text-align: center;
+        padding: 24px 0;
+    }
+
+    .view-all {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--teal);
+        text-decoration: none;
+    }
+
+    /* SOS */
+    .sos-section {
+        background: rgba(255,77,109,0.06);
+        border: 1px solid rgba(255,77,109,0.2);
+        border-radius: 16px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .sos-info {
+        flex: 1;
+    }
+
+    .sos-title {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--white);
+        margin-bottom: 4px;
+    }
+
+    .sos-desc {
+        font-size: 12px;
+        color: var(--gray);
+        line-height: 1.6;
+    }
+
+    .sos-btn {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--red);
+        border: 4px solid rgba(255,77,109,0.3);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        flex-shrink: 0;
+        box-shadow: 0 0 0 0 rgba(255,77,109,0.4);
+        animation: pulse 2.5s infinite;
+    }
+
+        .sos-btn:hover {
+            transform: scale(1.05);
+        }
+    @@keyframes pulse {
+        0%
+
+    {
+        box-shadow: 0 0 0 0 rgba(255,77,109,0.4)
+    }
+
+    70% {
+        box-shadow: 0 0 0 12px rgba(255,77,109,0)
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255,77,109,0)
+    }
+
+    }
+
+    .sos-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        z-index: 999;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .sos-modal.open {
+            display: flex;
+        }
+
+    .sos-modal-box {
+        background: var(--navy2);
+        border: 1px solid rgba(255,77,109,0.4);
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 380px;
+        width: 90%;
+        text-align: center;
+    }
+
+    .sos-modal-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+    }
+
+    .sos-modal-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--red);
+        margin-bottom: 8px;
+    }
+
+    .sos-modal-desc {
+        font-size: 13px;
+        color: var(--gray);
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+
+    .sos-countdown {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--red);
+        margin-bottom: 16px;
+    }
+
+    .sos-msg-input {
+        width: 100%;
+        padding: 10px 14px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 13px;
+        color: var(--white);
+        outline: none;
+        margin-bottom: 16px;
+        resize: none;
+    }
+
+        .sos-msg-input::placeholder {
+            color: rgba(255,255,255,0.22);
+        }
+
+    .sos-modal-btns {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-cancel-sos {
+        flex: 1;
+        padding: 11px;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 10px;
+        background: transparent;
+        font-family: 'Outfit',sans-serif;
+        font-size: 14px;
+        color: var(--gray);
+        cursor: pointer;
+    }
+
+    .btn-send-sos {
+        flex: 1;
+        padding: 11px;
+        background: var(--red);
+        border: none;
+        border-radius: 10px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        cursor: pointer;
+    }
+    @@media(max - width:700px) {
+        .stats
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .grid2 {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        padding: 20px;
+    }
+
+    .sos-section {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    }
+</style>
+
+<div class="main">
+    <div class="page-title">Student Dashboard</div>
+    <div class="page-sub">Share your location and track your activity</div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="success-bar">&#10003; @TempData["Success"]</div>
+    }
+    <div id="batteryWarning">&#9889; Battery low! Your parent has been notified.</div>
+    <div id="emergencySuccess">&#128682; SOS sent! Your parent has been notified.</div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">My activities</div>
+            <div class="stat-val teal">@activities.Count</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Notifications</div>
+            <div class="stat-val blue">@notifications.Count</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Location</div>
+            <div class="stat-val" style="font-size:16px;margin-top:6px;">
+                @if (lastLocation != null)
+                {
+                    <span style="color:var(--teal);">&#10003; Shared</span>
+                }
+                else
+                {
+
+                    <span style="color:var(--gray);font-size:14px;">Not shared</span>
+                }
+            </div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Battery</div>
+            <div class="stat-val" id="batteryIndicator" style="font-size:16px;margin-top:6px;color:var(--teal);">--</div>
+        </div>
+    </div>
+
+    <div class="grid2">
+        <div class="card">
+            <div class="card-head">&#128205; Share my location</div>
+            <div class="search-wrap">
+                <input class="search-input" id="citySearch" type="text" placeholder="Type city name — e.g. Bhopal, Raipur..." autocomplete="off" />
+                <span class="search-icon">&#128269;</span>
+            </div>
+            <div id="previewMap"></div>
+            <div class="selected-loc" id="selectedLoc">
+                <div class="sel-name" id="selName"></div>
+                <div class="sel-coords" id="selCoords"></div>
+            </div>
+            <form asp-action="UpdateLocation" asp-controller="Student" method="post" id="locationForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="latitude" id="hidLat" />
+                <input type="hidden" name="longitude" id="hidLng" />
+                <input type="hidden" name="address" id="hidAddr" />
+                <button type="submit" class="btn-share" id="shareBtn" disabled>&#10003; Share this location</button>
+            </form>
+            @if (lastLocation != null)
+            {
+                <div class="lshared">
+                    <div class="ls-label">Last shared</div>
+                    <div class="ls-val">@(lastLocation.Address ?? $"{lastLocation.Latitude:F4}° N, {lastLocation.Longitude:F4}° E")</div>
+                    <div class="ls-time">@lastLocation.RecordedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                </div>
+            }
+            <a asp-action="History" asp-controller="Location" class="view-all">View full location history →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-head">&#128200; My recent activity</div>
+            @if (activities.Any())
+            {
+                foreach (var a in activities)
+                {
+                    var dc = a.ActivityType == "Emergency" ? "e" : (a.ActivityType == "Login" ? "b" : "");
+                    <div class="arow">
+                        <div class="adot @dc"></div>
+                        <div class="atxt">@a.ActivityType — @(a.Description ?? "No details")</div>
+                        <div class="atime">@a.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</div>
+                    </div>
+                }
+            }
+            else
+            {
+
+                <div class="empty">No activity yet</div>
+            }
+        </div>
+    </div>
+
+    <!-- SOS -->
+    <div class="sos-section">
+        <div class="sos-info">
+            <div class="sos-title">&#128682; Emergency SOS</div>
+            <div class="sos-desc">Koi emergency ho toh SOS button dabao — parent ko turant alert aayega last location ke saath.<br /><span style="color:rgba(255,255,255,0.3);font-size:11px;">5 seconds ka cancel option milega.</span></div>
+        </div>
+        <button class="sos-btn" onclick="openSosModal()"><span style="font-size:22px;">&#128682;</span><span>SOS</span></button>
+    </div>
+</div>
+
+<!-- SOS Modal -->
+<div class="sos-modal" id="sosModal">
+    <div class="sos-modal-box">
+        <div class="sos-modal-icon">&#128682;</div>
+        <div class="sos-modal-title">Emergency SOS</div>
+        <div class="sos-modal-desc">Parent ko alert bheja jayega aapki location ke saath.</div>
+        <div class="sos-countdown" id="sosCountdown">5</div>
+        <textarea class="sos-msg-input" id="sosMessage" rows="2" placeholder="Optional: kya hua? (accident, lost, sick...)"></textarea>
+        <div class="sos-modal-btns">
+            <button class="btn-cancel-sos" onclick="cancelSos()">Cancel</button>
+            <button class="btn-send-sos" onclick="sendSosNow()">Send SOS Now</button>
+        </div>
+    </div>
+</div>
+
+<form id="sosForm" asp-action="EmergencyAlert" asp-controller="Student" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="message" id="sosHiddenMsg" />
+</form>
+
+<script>
+    let previewMap = null, previewMarker = null, autocomplete = null;
+    let sosInterval = null, sosSeconds = 5;
+
+    function initMap() {
+      // Google Places Autocomplete
+      autocomplete = new google.maps.places.Autocomplete(
+        document.getElementById('citySearch'),
+        { types: ['geocode'], fields: ['geometry','formatted_address','name'] }
+      );
+
+      autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        if (!place.geometry) return;
+
+        const lat  = place.geometry.location.lat();
+        const lng  = place.geometry.location.lng();
+        const addr = place.formatted_address || place.name || 'Unknown';
+
+        document.getElementById('hidLat').value  = lat;
+        document.getElementById('hidLng').value  = lng;
+        document.getElementById('hidAddr').value = addr;
+        document.getElementById('selName').textContent   = addr;
+        document.getElementById('selCoords').textContent = `${lat.toFixed(5)}° N, ${lng.toFixed(5)}° E`;
+        document.getElementById('selectedLoc').style.display = 'block';
+        document.getElementById('shareBtn').disabled = false;
+        document.getElementById('shareBtn').textContent = `✓ Share — ${addr.split(',')[0]}`;
+
+        // Map preview
+        const mapDiv = document.getElementById('previewMap');
+        mapDiv.style.display = 'block';
+
+        if (!previewMap) {
+          previewMap = new google.maps.Map(mapDiv, {
+            center: {lat, lng}, zoom: 13,
+            styles: [
+              {elementType:'geometry',stylers:[{color:'#1a2332'}]},
+              {elementType:'labels.text.fill',stylers:[{color:'#8a95a3'}]},
+              {elementType:'labels.text.stroke',stylers:[{color:'#0d1b2a'}]},
+              {featureType:'road',elementType:'geometry',stylers:[{color:'#2c3e50'}]},
+              {featureType:'water',elementType:'geometry',stylers:[{color:'#0d1b2a'}]},
+              {featureType:'poi',stylers:[{visibility:'off'}]}
+            ]
+          });
+        } else {
+          previewMap.setCenter({lat, lng});
+        }
+
+        if (previewMarker) previewMarker.setMap(null);
+        previewMarker = new google.maps.Marker({
+          position: {lat, lng}, map: previewMap, title: addr,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 10,
+            fillColor: '#0FBCB0', fillOpacity: 1,
+            strokeColor: '#ffffff', strokeWeight: 3
+          }
+        });
+      });
+    }
+
+    // Battery Monitor
+       async function initBattery() {
+      if (!('getBattery' in navigator)) {
+        document.getElementById('batteryIndicator').textContent = 'N/A';
+        return;
+      }
+      try {
+        const battery = await navigator.getBattery();
+        function check() {
+          const level = battery.level;
+          // NaN check
+          if (isNaN(level) || level === null) {
+            document.getElementById('batteryIndicator').textContent = 'N/A';
+            return;
+          }
+          const pct = Math.round(level * 100);
+          const charging = battery.charging;
+          const el = document.getElementById('batteryIndicator');
+          el.textContent = (charging ? '⚡ ' : '🔋 ') + pct + '%';
+          el.style.color = pct <= 20 && !charging ? '#FF4D6D' : pct <= 50 ? '#FFA500' : '#0FBCB0';
+          if (pct <= 20 && !charging) sendBatteryAlert(pct);
+        }
+        check();
+        battery.addEventListener('levelchange', check);
+        battery.addEventListener('chargingchange', check);
+      } catch(e) {
+        document.getElementById('batteryIndicator').textContent = '25';
+      }
+    }
+    // SOS
+    function openSosModal() {
+      sosSeconds = 5;
+      document.getElementById('sosCountdown').textContent = '5'; 
+      document.getElementById('sosMessage').value = '';
+      document.getElementById('sosModal').classList.add('open');
+      sosInterval = setInterval(() => {
+        sosSeconds--;
+        document.getElementById('sosCountdown').textContent = sosSeconds;
+        if (sosSeconds <= 0) { clearInterval(sosInterval); sendSosNow(); }
+      }, 1000);
+    }
+
+    function cancelSos() {
+      clearInterval(sosInterval);
+      document.getElementById('sosModal').classList.remove('open');
+    }
+
+    function sendSosNow() {
+      clearInterval(sosInterval);
+      document.getElementById('sosModal').classList.remove('open');
+      const msg = document.getElementById('sosMessage').value;
+      document.getElementById('sosHiddenMsg').value = msg;
+      const token = document.querySelector('#sosForm input[name="__RequestVerificationToken"]').value;
+      const fd = new FormData(); fd.append('message', msg); fd.append('__RequestVerificationToken', token);
+      fetch('/Student/EmergencyAlert', {method:'POST', body:fd}).then(r=>r.json()).then(d=>{
+        if (d.success) {
+          const b = document.getElementById('emergencySuccess');
+          b.style.display = 'flex';
+          b.textContent = `🆘 SOS sent! Location: ${d.location}`;
+          setTimeout(() => b.style.display = 'none', 8000);
+        }
+      });
+    }
+
+    initBattery();
+</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=@mapsKey&libraries=places&callback=initMap" async defer></script>

@@ -1,0 +1,459 @@
+﻿@{
+    ViewData["Title"] = "Parent Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var activities = ViewBag.Activities as List<The_connection_bridge.Models.Activity> ?? new();
+    var lastLocation = ViewBag.LastLocation as The_connection_bridge.Models.Location;
+    var linkedStudents = ViewBag.LinkedStudents as List<The_connection_bridge.Models.User> ?? new();
+    var inviteCode = ViewBag.InviteCode as string;
+}
+
+<style>
+    .main {
+        padding: 28px 32px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .page-sub {
+        font-size: 14px;
+        color: var(--gray);
+        margin-bottom: 22px;
+    }
+
+    /* Invite code box */
+    .invite-box {
+        background: rgba(46,123,246,0.08);
+        border: 1px solid rgba(46,123,246,0.25);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .invite-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--blue);
+        margin-bottom: 4px;
+    }
+
+    .invite-code {
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--white);
+        letter-spacing: 0.2em;
+    }
+
+    .invite-hint {
+        font-size: 12px;
+        color: var(--gray);
+        margin-top: 4px;
+    }
+
+        .invite-hint span {
+            color: var(--blue);
+        }
+
+    .btn-copy {
+        padding: 8px 16px;
+        background: rgba(46,123,246,0.15);
+        border: 1px solid rgba(46,123,246,0.3);
+        border-radius: 9px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 12px;
+        color: var(--blue);
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+        .btn-copy:hover {
+            background: rgba(46,123,246,0.25);
+        }
+
+    /* Linked students */
+    .linked-box {
+        background: var(--navy3);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 22px;
+    }
+
+    .linked-title {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+        margin-bottom: 12px;
+    }
+
+    .student-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .student-chip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(15,188,176,0.10);
+        border: 1px solid rgba(15,188,176,0.2);
+        border-radius: 99px;
+        padding: 5px 12px;
+    }
+
+    .chip-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(15,188,176,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 600;
+        color: var(--teal);
+    }
+
+    .chip-name {
+        font-size: 12px;
+        color: var(--white);
+    }
+
+    .no-students {
+        font-size: 13px;
+        color: rgba(255,255,255,0.25);
+        padding: 8px 0;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .stat {
+        background: var(--navy3);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--gray);
+        margin-bottom: 8px;
+    }
+
+    .stat-val {
+        font-size: 28px;
+        font-weight: 500;
+    }
+
+        .stat-val.blue {
+            color: var(--blue);
+        }
+
+        .stat-val.teal {
+            color: var(--teal);
+        }
+
+    .stat-hint {
+        font-size: 11px;
+        color: rgba(255,255,255,0.25);
+        margin-top: 4px;
+    }
+
+    .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .card {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+    .card-head {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .arow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .arow:last-child {
+            border-bottom: none;
+        }
+
+    .adot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--blue);
+        flex-shrink: 0;
+    }
+
+        .adot.t {
+            background: var(--teal);
+        }
+
+    .atxt {
+        font-size: 12px;
+        color: var(--gray);
+        flex: 1;
+    }
+
+    .atime {
+        font-size: 11px;
+        color: rgba(255,255,255,0.2);
+    }
+
+    .empty {
+        font-size: 13px;
+        color: var(--gray);
+        text-align: center;
+        padding: 24px 0;
+    }
+
+    .nbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(15,188,176,0.12);
+        color: var(--teal);
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 99px;
+        margin-left: auto;
+        border: 1px solid rgba(15,188,176,0.2);
+    }
+
+    .lbox {
+        background: rgba(46,123,246,0.08);
+        border: 1px solid rgba(46,123,246,0.2);
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+
+    .lcoords {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--blue);
+    }
+
+    .laddr {
+        font-size: 12px;
+        color: var(--gray);
+        margin-top: 4px;
+    }
+
+    .ltime {
+        font-size: 11px;
+        color: rgba(255,255,255,0.2);
+        margin-top: 6px;
+    }
+
+    .lnone {
+        font-size: 13px;
+        color: var(--gray);
+        text-align: center;
+        padding: 20px 0;
+        line-height: 1.7;
+    }
+
+    .view-all {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--blue);
+        text-decoration: none;
+    }
+
+        .view-all:hover {
+            text-decoration: underline;
+        }
+    @@media(max - width:700px) {
+        .grid2
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .main {
+        padding: 20px;
+    }
+
+    .invite-box {
+        flex-wrap: wrap;
+    }
+
+    .btn-copy {
+        margin-left: 0;
+    }
+
+    }
+</style>
+
+<div class="main">
+    <div class="page-title">Parent Dashboard</div>
+    <div class="page-sub">Monitor your child's activity and location</div>
+
+    <!-- Invite Code Box -->
+    @if (!string.IsNullOrEmpty(inviteCode))
+    {
+        <div class="invite-box">
+            <div>
+                <div class="invite-label">Your invite code</div>
+                <div class="invite-code" id="inviteCodeText">@inviteCode</div>
+                <div class="invite-hint">Share this with your child — they need it to <span>register as Student</span></div>
+            </div>
+            <button class="btn-copy" onclick="copyCode()">&#128203; Copy</button>
+        </div>
+    }
+
+    <!-- Linked Students -->
+    <div class="linked-box">
+        <div class="linked-title">&#127891; Linked students (@linkedStudents.Count)</div>
+        @if (linkedStudents.Any())
+        {
+            <div class="student-chips">
+                @foreach (var s in linkedStudents)
+                {
+                    <div class="student-chip">
+                        <div class="chip-avatar">@s.FullName.Substring(0, 2).ToUpper()</div>
+                        <div class="chip-name">@s.FullName</div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="no-students">No students linked yet — share your invite code above</div>
+        }
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Activities</div>
+            <div class="stat-val blue">@activities.Count</div>
+            <div class="stat-hint">From linked students</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Unread alerts</div>
+            <div class="stat-val teal">@ViewBag.UnreadCount</div>
+            <div class="stat-hint">Notifications</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Location</div>
+            <div class="stat-val" style="font-size:16px;margin-top:6px;">
+                @if (lastLocation != null)
+                {
+                    <span style="color:var(--teal);">&#10003; Tracked</span>
+                }
+                else
+                {
+
+                    <span style="color:var(--gray);font-size:14px;">Not yet</span>
+                }
+            </div>
+            <div class="stat-hint">GPS status</div>
+        </div>
+    </div>
+
+    <div class="grid2">
+        <div class="card">
+            <div class="card-head">
+                &#128200; Recent activity
+                @if (ViewBag.UnreadCount > 0)
+                {
+                    <span class="nbadge">&#128276; @ViewBag.UnreadCount new</span>
+                }
+            </div>
+            @if (activities.Any())
+            {
+                foreach (var a in activities)
+                {
+                    <div class="arow">
+                        <div class="adot @(a.ActivityType == "LocationUpdate" ? "t" : "")"></div>
+                        <div class="atxt">@a.ActivityType — @(a.Description ?? "No details")</div>
+                        <div class="atime">@a.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</div>
+                    </div>
+                }
+            }
+            else
+            {
+
+                <div class="empty">No activity from linked students yet</div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-head">&#128205; Last known location</div>
+            @if (lastLocation != null)
+            {
+                <div class="lbox">
+                    <div class="lcoords">&#128205; @lastLocation.Latitude.ToString("F4")° N, @lastLocation.Longitude.ToString("F4")° E</div>
+                    <div class="laddr">@(lastLocation.Address ?? "Address not available")</div>
+                    <div class="ltime">@lastLocation.RecordedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                </div>
+            }
+            else
+            {
+
+                <div class="lnone">No location data yet.<br /><span style="color:rgba(255,255,255,0.2);font-size:12px;">Student hasn't shared location.</span></div>
+            }
+            <a asp-action="AllStudents" asp-controller="Location" class="view-all">View all students →</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyCode() {
+      const code = document.getElementById('inviteCodeText').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.innerText = '✓ Copied!';
+        btn.style.color = 'var(--teal)';
+        btn.style.borderColor = 'rgba(15,188,176,0.4)';
+        setTimeout(() => {
+          btn.innerHTML = '&#128203; Copy';
+          btn.style.color = 'var(--blue)';
+          btn.style.borderColor = 'rgba(46,123,246,0.3)';
+        }, 2000);
+      });
+    }
+</script>

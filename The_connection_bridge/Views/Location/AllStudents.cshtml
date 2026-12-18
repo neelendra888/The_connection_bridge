@@ -1,0 +1,189 @@
+﻿@{
+    ViewData["Title"] = "All Students";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var students = ViewBag.Students as List<The_connection_bridge.Models.User> ?? new();
+    var studentLocations = ViewBag.StudentLocations as Dictionary<int, The_connection_bridge.Models.Location?> ?? new();
+}
+
+<style>
+    .main {
+        padding: 28px 32px;
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 22px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .page-sub {
+        font-size: 13px;
+        color: var(--gray);
+        margin-bottom: 22px;
+    }
+
+    .empty {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 40px;
+        text-align: center;
+        color: var(--gray);
+    }
+
+    .student-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+        gap: 14px;
+    }
+
+    .scard {
+        background: var(--navy2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        transition: border-color 0.2s;
+    }
+
+        .scard:hover {
+            border-color: rgba(46,123,246,0.3);
+        }
+
+    .s-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .s-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(46,123,246,0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--blue);
+        flex-shrink: 0;
+    }
+
+    .s-name {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .s-email {
+        font-size: 11px;
+        color: var(--gray);
+        margin-top: 2px;
+    }
+
+    .loc-box {
+        background: rgba(46,123,246,0.06);
+        border: 1px solid rgba(46,123,246,0.15);
+        border-radius: 10px;
+        padding: 11px;
+    }
+
+    .loc-addr {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--blue);
+    }
+
+    .loc-coords {
+        font-size: 11px;
+        color: var(--gray);
+        margin-top: 3px;
+    }
+
+    .loc-time {
+        font-size: 10px;
+        color: rgba(255,255,255,0.2);
+        margin-top: 4px;
+    }
+
+    .no-loc {
+        font-size: 12px;
+        color: rgba(255,255,255,0.2);
+        text-align: center;
+        padding: 12px 0;
+    }
+
+    .btn-track {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px;
+        background: rgba(46,123,246,0.12);
+        border: 1px solid rgba(46,123,246,0.25);
+        border-radius: 9px;
+        font-family: 'Outfit',sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--blue);
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .btn-track:hover {
+            background: rgba(46,123,246,0.22);
+        }
+
+    @@media(max - width:600px) {
+        .main {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="main">
+    <div class="page-title">&#127891; All Students</div>
+    <div class="page-sub">Logged in as <strong style="color:var(--white);">@ViewBag.UserName</strong> — Click a student to view location history</div>
+
+    @if (!students.Any())
+    {
+        <div class="empty">No students registered yet.</div>
+    }
+    else
+    {
+        <div class="student-grid">
+            @foreach (var s in students)
+            {
+                var loc = studentLocations.ContainsKey(s.Id) ? studentLocations[s.Id] : null;
+                <div class="scard">
+                    <div class="s-top">
+                        <div class="s-avatar">@s.FullName.Substring(0, 2).ToUpper()</div>
+                        <div>
+                            <div class="s-name">@s.FullName</div>
+                            <div class="s-email">@s.Email</div>
+                        </div>
+                    </div>
+                    @if (loc != null)
+                    {
+                        <div class="loc-box">
+                            <div class="loc-addr">&#128205; @(loc.Address ?? "Unknown")</div>
+                            <div class="loc-coords">@loc.Latitude.ToString("F4")° N, @loc.Longitude.ToString("F4")° E</div>
+                            <div class="loc-time">@loc.RecordedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                        </div>
+                    }
+                    else
+                    {
+
+                        <div class="no-loc">No location shared yet</div>
+                    }
+                    <a asp-action="Track" asp-controller="Location" asp-route-studentId="@s.Id" class="btn-track">&#128205; View location history</a>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+
+
